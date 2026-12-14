@@ -146,6 +146,65 @@ final class CompositionBuilderTests: XCTestCase {
         XCTAssertEqual(first, second)
     }
 
+    func testABrollVideoWithSoundAddsItsAudio() async throws {
+        let image = try makeImage(named: "photo.png")
+        let movie = try await makeMovieWithSound()
+        project.addClip(imageClip(image, start: 0, duration: 4), toTrack: mainTrackID)
+        project.addClip(movieClip(movie, start: 1), toTrack: brollTrackID)
+
+        let built = try await builder.build(from: project)
+
+        XCTAssertTrue(built.skippedClipIDs.isEmpty)
+        XCTAssertEqual(built.composition.tracks(withMediaType: .audio).count, 1)
+    }
+
+    func testABrollVideoWithDetachedAudioAddsNoSound() async throws {
+        let movie = try await makeMovieWithSound()
+        var clip = movieClip(movie, start: 0)
+        clip.isAudioDetached = true
+        project.addClip(clip, toTrack: brollTrackID)
+
+        let built = try await builder.build(from: project)
+
+        XCTAssertTrue(built.composition.tracks(withMediaType: .audio).isEmpty)
+    }
+
+    private func movieClip(_ url: URL, start: TimeInterval) -> Clip {
+        let duration = StillImageVideoWriter.durationInSeconds
+        return Clip(
+            sourceURL: url, mediaKind: .video, startInSeconds: start, sourceStartInSeconds: 0,
+            sourceEndInSeconds: duration, sourceDurationInSeconds: duration)
+    }
+
+    private func makeMovieWithSound() async throws -> URL {
+        let picture = try await StillImageVideoWriter(
+            directory: directory.appendingPathComponent("frames")
+        )
+        .makeVideo(from: try makeImage(named: "frame.png"), size: CanvasFormat.landscape.renderSize)
+        let sound = try makeSilentWav(seconds: StillImageVideoWriter.durationInSeconds)
+        let composition = AVMutableComposition()
+        let sources = [
+            (AVURLAsset(url: picture), AVMediaType.video), (AVURLAsset(url: sound), .audio),
+        ]
+        for (asset, type) in sources {
+            let tracks = try await asset.loadTracks(withMediaType: type)
+            let source = try XCTUnwrap(tracks.first)
+            let range = try await source.load(.timeRange)
+            let target = try XCTUnwrap(
+                composition.addMutableTrack(
+                    withMediaType: type, preferredTrackID: kCMPersistentTrackID_Invalid))
+            try target.insertTimeRange(range, of: source, at: .zero)
+        }
+        let output = directory.appendingPathComponent("with-sound.mov")
+        let session = try XCTUnwrap(
+            AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough))
+        session.outputURL = output
+        session.outputFileType = .mov
+        await session.exportUntilFinishedOrCancelled()
+        XCTAssertEqual(session.status, .completed, session.error?.localizedDescription ?? "")
+        return output
+    }
+
     private func imageClip(_ url: URL, start: TimeInterval, duration: TimeInterval) -> Clip {
         Clip(
             sourceURL: url,

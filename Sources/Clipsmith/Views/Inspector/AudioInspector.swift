@@ -49,7 +49,7 @@ struct AudioInspector: View, Equatable {
             normalizeControls
             noiseControls
             if trackRole == .audio { duckingControls }
-            if clip.mediaKind == .video, trackRole == .main {
+            if clip.mediaKind == .video, trackRole?.family == .video {
                 Button(localized("inspector.audio.extract")) { store.detachAudio(ofClip: clip.id) }
                     .disabled(!canDetachAudio)
                     .help(localized("inspector.audio.extract.help"))

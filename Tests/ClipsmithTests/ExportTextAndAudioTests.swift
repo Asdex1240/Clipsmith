@@ -72,7 +72,7 @@ final class ExportTextAndAudioTests: XCTestCase {
         XCTAssertEqual(range.start.seconds, 4, accuracy: 0.01)
     }
 
-    func testBrollAudioStaysMutedAndTextClipsDoNotBreakTheComposition() async throws {
+    func testAStillWithTextAddsNoAudioAndKeepsTheText() async throws {
         project.addClip(try imageClip(duration: 2), toTrack: mainTrackID)
         project.addTextClip(TextLayer(content: "Hi"), at: 0, duration: 2)
 

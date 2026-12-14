@@ -19,8 +19,11 @@ enum ProjectFileCoding {
         guard header.version <= ProjectFile.currentVersion else {
             throw ProjectFileError.unsupportedVersion(header.version)
         }
-        guard let file = try? decoder.decode(ProjectFile.self, from: data) else {
+        guard var file = try? decoder.decode(ProjectFile.self, from: data) else {
             throw ProjectFileError.corrupted
+        }
+        if header.version < ProjectFile.firstVersionWithBRollAudio {
+            file.project.muteBRollTracks()
         }
         return file
     }
