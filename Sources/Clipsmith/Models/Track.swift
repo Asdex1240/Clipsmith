@@ -13,7 +13,7 @@ struct Track: Codable, Identifiable, Equatable {
         }
 
         var playsAudio: Bool {
-            self == .main || self == .audio
+            self != .text
         }
 
         static func preferred(for kind: MediaKind) -> Role {

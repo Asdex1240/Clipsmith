@@ -151,7 +151,7 @@ extension Project {
     }
 
     func canDetachAudio(ofClip id: Clip.ID) -> Bool {
-        guard let position = location(of: id), tracks[position.track].role == .main else {
+        guard let position = location(of: id), tracks[position.track].role.family == .video else {
             return false
         }
         let clip = tracks[position.track].clips[position.clip]
