@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct ClipsmithApp: App {
-    @NSApplicationDelegateAdaptor(DockActivatingAppDelegate.self) private var appDelegate
+    @NSApplicationDelegateAdaptor(ClipsmithAppDelegate.self) private var appDelegate
     @State private var store: ProjectStore
     @State private var library: MediaLibrary
     @State private var player: PlayerController
@@ -73,10 +73,12 @@ struct ClipsmithApp: App {
             .frame(minWidth: 1100, minHeight: 700)
             .onAppear {
                 appDelegate.shouldAllowTermination = documentActions.confirmDiscardingChanges
+                appDelegate.openProject = documentActions.open
                 shortcutMonitor.start()
             }
             .sheet(isPresented: $isShortcutsPresented) { ShortcutsView() }
         }
+        .handlesExternalEvents(matching: [])
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button(localized("menu.new")) { documentActions.newProject() }.keyboardShortcut("n")

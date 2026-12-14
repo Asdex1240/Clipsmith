@@ -25,6 +25,28 @@
         <string>en</string>
         <string>es</string>
     </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>dev.clipsmith.project</string>
+            <key>UTTypeDescription</key>
+            <string>Clipsmith Project</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.json</string>
+            </array>
+            <key>UTTypeIconFile</key>
+            <string>AppIcon</string>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>clipsmith</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
@@ -32,9 +54,9 @@
             <string>Clipsmith Project</string>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
-            <key>CFBundleTypeExtensions</key>
+            <key>LSItemContentTypes</key>
             <array>
-                <string>clipsmith</string>
+                <string>dev.clipsmith.project</string>
             </array>
             <key>LSHandlerRank</key>
             <string>Owner</string>
