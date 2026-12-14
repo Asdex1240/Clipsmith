@@ -6,7 +6,7 @@ struct DocumentActions {
     let document: DocumentController
 
     private static var projectType: UTType {
-        UTType(filenameExtension: DocumentController.fileExtension, conformingTo: .json) ?? .json
+        UTType(filenameExtension: DocumentController.fileExtension) ?? .json
     }
 
     func newProject() {
@@ -21,6 +21,11 @@ struct DocumentActions {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        document.open(url)
+    }
+
+    func open(_ url: URL) {
+        guard confirmDiscardingChanges() else { return }
         document.open(url)
     }
 
