@@ -33,6 +33,12 @@ extension Project {
         tracks[index].isLocked.toggle()
     }
 
+    mutating func muteBRollTracks() {
+        for index in tracks.indices where tracks[index].role == .broll {
+            tracks[index].isMuted = true
+        }
+    }
+
     var renderedForPlayback: Project {
         var result = self
         for index in result.tracks.indices {

@@ -199,10 +199,19 @@ final class ClipPropertiesTests: XCTestCase {
         XCTAssertNil(project.trackRole(ofClip: UUID()))
     }
 
-    func testOnlyMainAndAudioTracksPlayAudio() {
+    func testEveryVideoAndAudioTrackPlaysAudio() {
         XCTAssertTrue(Track.Role.main.playsAudio)
+        XCTAssertTrue(Track.Role.broll.playsAudio)
         XCTAssertTrue(Track.Role.audio.playsAudio)
-        XCTAssertFalse(Track.Role.broll.playsAudio)
         XCTAssertFalse(Track.Role.text.playsAudio)
+        XCTAssertTrue(Track.Role.broll.canBeMuted)
+    }
+
+    func testAudioCanBeExtractedFromABrollVideo() {
+        let clip = TestClips.video(start: 0)
+        project.addClip(clip, toTrack: project.track(withRole: .broll)!.id)
+
+        XCTAssertTrue(project.canDetachAudio(ofClip: clip.id))
+        XCTAssertNotNil(project.detachAudio(ofClip: clip.id))
     }
 }

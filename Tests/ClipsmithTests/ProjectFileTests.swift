@@ -7,7 +7,25 @@ final class ProjectFileTests: XCTestCase {
 
         var expected = GoldenProjectFixture.expectedFile
         expected.version = 1
+        expected.project.muteBRollTracks()
         XCTAssertEqual(decoded, expected)
+    }
+
+    func testOlderFilesKeepTheirBrollTracksSilent() throws {
+        let versionTwo = GoldenProjectFixture.json.replacingOccurrences(
+            of: "\"version\" : 3", with: "\"version\" : 2")
+
+        let decoded = try ProjectFileCoding.decode(Data(versionTwo.utf8))
+
+        let broll = try XCTUnwrap(decoded.project.track(withRole: .broll))
+        XCTAssertTrue(broll.isMuted)
+        XCTAssertFalse(try XCTUnwrap(decoded.project.track(withRole: .main)).isMuted)
+    }
+
+    func testCurrentFilesKeepTheirBrollTracksAsSaved() throws {
+        let decoded = try ProjectFileCoding.decode(Data(GoldenProjectFixture.json.utf8))
+
+        XCTAssertFalse(try XCTUnwrap(decoded.project.track(withRole: .broll)).isMuted)
     }
 
     func testCurrentFormatDecodes() throws {
