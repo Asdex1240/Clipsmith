@@ -31,6 +31,7 @@ final class PlayerController {
     @ObservationIgnored private var timeline: BuiltComposition?
     @ObservationIgnored private var highlight: BuiltComposition?
     @ObservationIgnored private var statusObservation: AnyCancellable?
+    @ObservationIgnored private var lastReportedTimeInSeconds: TimeInterval?
 
     init() {
         statusObservation = player.publisher(for: \.timeControlStatus)
@@ -105,7 +106,12 @@ final class PlayerController {
             showTimeline(at: time)
             return
         }
-        guard abs(player.currentTime().seconds - time) > Self.seekToleranceInSeconds else { return }
+        let isNeeded = PlayheadSeek.isNeeded(
+            to: time, playerTime: player.currentTime().seconds,
+            lastReportedByPlayback: lastReportedTimeInSeconds,
+            tolerance: Self.seekToleranceInSeconds)
+        guard isNeeded else { return }
+        lastReportedTimeInSeconds = nil
         player.seek(to: time.cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
@@ -155,6 +161,7 @@ final class PlayerController {
             highlightTimeInSeconds = time.seconds
         case .timeline:
             guard isPlaying else { return }
+            lastReportedTimeInSeconds = max(0, time.seconds)
             onTimelineTimeChange?(time.seconds)
         case .source:
             sourceTimeInSeconds = time.seconds

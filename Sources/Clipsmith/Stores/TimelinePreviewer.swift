@@ -21,6 +21,7 @@ final class TimelinePreviewer {
     private var lastBuiltStructure: Project?
     private var liveTask: Task<Void, Never>?
     private var pendingLiveProject: Project?
+    private var rebuildGate = PlaybackRebuildGate()
 
     init(
         store: ProjectStore, player: PlayerController,
@@ -50,7 +51,13 @@ final class TimelinePreviewer {
         denoise.prepare(for: project)
     }
 
+    func playbackDidChange() {
+        guard rebuildGate.playbackChanged(isPlaying: player.isPlaying) else { return }
+        scheduleFullRebuild(of: store.project)
+    }
+
     private func proxiesDidChange() {
+        guard rebuildGate.cachesChanged(isPlaying: player.isPlaying) else { return }
         scheduleFullRebuild(of: store.project)
     }
 
