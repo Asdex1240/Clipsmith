@@ -56,6 +56,7 @@ enum Design {
         static let emptyState: CGFloat = 36
         static let badge: CGFloat = 9
         static let keyframeMark: CGFloat = 7
+        static let clipMarker: CGFloat = 10
     }
 
     enum Motion {

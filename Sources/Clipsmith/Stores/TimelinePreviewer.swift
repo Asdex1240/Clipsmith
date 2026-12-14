@@ -101,8 +101,11 @@ final class TimelinePreviewer {
         var copy = project
         copy.markers = []
         copy.name = ""
-        for index in copy.tracks.indices where copy.tracks[index].role == .text {
-            copy.tracks[index].clips = []
+        for index in copy.tracks.indices {
+            for clip in copy.tracks[index].clips.indices {
+                copy.tracks[index].clips[clip].markers = []
+            }
+            if copy.tracks[index].role == .text { copy.tracks[index].clips = [] }
         }
         return copy
     }

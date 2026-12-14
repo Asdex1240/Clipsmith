@@ -26,6 +26,7 @@ struct Clip: Codable, Identifiable, Equatable {
     var speed = 1.0
     var opacity = 1.0
     var keyframes: [Keyframe] = []
+    var markers: [ClipMarker] = []
     var transition: ClipTransition?
     var color = ColorAdjustments()
     var look = LookEffects()
@@ -202,7 +203,8 @@ extension Clip {
         case id, sourceURL, mediaKind, startInSeconds, sourceStartInSeconds, sourceEndInSeconds
         case sourceDurationInSeconds, volume, fadeInDurationInSeconds, fadeOutDurationInSeconds
         case textLayer, fitMode, offsetX, offsetY, isAudioDetached, scale, rotationInDegrees, speed,
-            opacity, keyframes, transition, color, look, crop, groupID, ducking, noiseReduction,
+            opacity, keyframes, markers, transition, color, look, crop, groupID, ducking,
+            noiseReduction,
             stabilization, backgroundEffect
     }
 
@@ -234,6 +236,7 @@ extension Clip {
         speed = try container.decodeIfPresent(Double.self, forKey: .speed) ?? 1
         opacity = try container.decodeIfPresent(Double.self, forKey: .opacity) ?? 1
         keyframes = try container.decodeIfPresent([Keyframe].self, forKey: .keyframes) ?? []
+        markers = try container.decodeIfPresent([ClipMarker].self, forKey: .markers) ?? []
         transition = try container.decodeIfPresent(ClipTransition.self, forKey: .transition)
         color =
             try container.decodeIfPresent(ColorAdjustments.self, forKey: .color)
@@ -273,6 +276,7 @@ extension Clip {
         if speed != 1 { try container.encode(speed, forKey: .speed) }
         if opacity != 1 { try container.encode(opacity, forKey: .opacity) }
         if !keyframes.isEmpty { try container.encode(keyframes, forKey: .keyframes) }
+        if !markers.isEmpty { try container.encode(markers, forKey: .markers) }
         try container.encodeIfPresent(transition, forKey: .transition)
         if !color.isIdentity { try container.encode(color, forKey: .color) }
         if !look.isNone { try container.encode(look, forKey: .look) }

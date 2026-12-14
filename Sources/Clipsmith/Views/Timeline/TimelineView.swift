@@ -155,7 +155,11 @@ struct TimelineView: View {
                 move(clip, from: index, near: start, laneOffset: laneOffset)
             },
             onTrim: { edge, time in store.trimClip(clip.id, edge: edge, near: time) },
-            onDragChange: { offset in drag = offset.map { (clip.id, $0) } }
+            onDragChange: { offset in drag = offset.map { (clip.id, $0) } },
+            markerActions: ClipMarkerActions(
+                onSeek: store.setPlayhead(near:),
+                onRename: { store.renameClipMarker($0, of: clip.id, to: $1) },
+                onRemove: { store.removeClipMarker($0, of: clip.id) })
         )
         .task(id: clip.sourceURL) {
             await loadWaveform(for: clip, in: track)

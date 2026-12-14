@@ -176,6 +176,7 @@ extension Project {
         audio.look = LookEffects()
         audio.crop = CropInsets()
         audio.keyframes = []
+        audio.markers = []
         tracks[position.track].clips[position.clip].isAudioDetached = true
         tracks[audioIndex].clips.append(audio)
         tracks[audioIndex].clips.sort { $0.startInSeconds < $1.startInSeconds }

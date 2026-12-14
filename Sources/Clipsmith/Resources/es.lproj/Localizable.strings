@@ -38,7 +38,7 @@
 "export.preset.landscape720" = "Ligero 720p (16:9)";
 "export.preset.instagramPost" = "Publicación de Instagram 1080×1350 (4:5)";
 "export.preset.square1080" = "Cuadrado 1080×1080 (1:1)";
-"timeline.addMarker" = "Añadir o quitar marcador en el cursor";
+"timeline.addMarker" = "Añadir o quitar un marcador en el cabezal (en el clip seleccionado si el cabezal está sobre él)";
 "marker.title" = "Marcador";
 "marker.name" = "Nombre";
 "marker.delete" = "Eliminar marcador";

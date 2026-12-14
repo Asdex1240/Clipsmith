@@ -14,6 +14,7 @@ A fast, local video editor for macOS, inspired by CapCut and built for editing v
 
 ### Editing
 - **Timeline** — move, trim, split and delete clips (select several with `⇧`/`⌘`-click and group them), with as many video, audio and text tracks as you need (the higher a video track, the more on top), zoom, a draggable playhead and snapping. Clips show frame thumbnails and waveforms, and each track can be muted, hidden or locked.
+- **Markers** — named markers on the timeline or on a clip. With a clip selected and the playhead over it, `M` marks the clip instead of the timeline. A clip marker stays on the same frame of the footage when you move, trim, split or speed up the clip. Markers act as snap points and as stops for the previous/next cut keys.
 - **Silence removal** — find the silent stretches of a clip from its waveform (adjustable volume threshold and minimum length), review the proposed cuts, then cut them and close the gaps in one undoable step.
 - **Speed** — play a clip from 0.25× to 4×; its length on the timeline follows. A one-click *slow-motion moment* slows a stretch down smoothly and speeds back up.
 - **Transitions** — dissolve, fade through black or slide between touching clips.
@@ -81,7 +82,7 @@ open Package.swift # open the project in Xcode
 |--------|-----|
 | Play / pause | `Space` |
 | Split at playhead | `S` |
-| Add text / marker | `T` / `M` |
+| Add text / marker (on the selected clip if the playhead is over it) | `T` / `M` |
 | Trim start / end to playhead | `Q` / `W` |
 | Copy / cut / paste / duplicate clip | `⌘C` / `⌘X` / `⌘V` / `⌘D` |
 | Select all / group / ungroup | `⌘A` / `⌘G` / `⇧⌘G` |
