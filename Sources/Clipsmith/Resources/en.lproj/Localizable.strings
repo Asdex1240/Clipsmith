@@ -38,7 +38,7 @@
 "export.preset.landscape720" = "Light 720p (16:9)";
 "export.preset.instagramPost" = "Instagram post 1080×1350 (4:5)";
 "export.preset.square1080" = "Square 1080×1080 (1:1)";
-"timeline.addMarker" = "Add or remove marker at playhead";
+"timeline.addMarker" = "Add or remove a marker at the playhead (on the selected clip when the playhead is over it)";
 "marker.title" = "Marker";
 "marker.name" = "Name";
 "marker.delete" = "Delete marker";

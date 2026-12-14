@@ -107,7 +107,28 @@ extension ProjectStore {
 
     func toggleMarkerAtPlayhead() {
         let time = playheadInSeconds
+        if let clip = clipForMarker(at: time) {
+            mutate { $0.toggleClipMarker(on: clip.id, at: time) }
+            return
+        }
         mutate { $0.toggleMarker(at: time) }
+    }
+
+    func renameClipMarker(_ markerID: ClipMarker.ID, of id: Clip.ID, to name: String) {
+        mutate(coalescingKey: "clip-marker-\(markerID)") {
+            $0.renameClipMarker(markerID, of: id, to: name)
+        }
+    }
+
+    func removeClipMarker(_ markerID: ClipMarker.ID, of id: Clip.ID) {
+        mutate { $0.removeClipMarker(markerID, of: id) }
+    }
+
+    private func clipForMarker(at time: TimeInterval) -> Clip? {
+        guard let clip = selectedClip, clip.contains(timelineTime: time),
+            !project.isLocked(clip.id)
+        else { return nil }
+        return clip
     }
 
     func renameMarker(_ id: Marker.ID, to name: String) {

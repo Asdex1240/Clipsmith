@@ -13,6 +13,7 @@ struct ClipBlockView: View {
     let onMove: (_ proposedStart: TimeInterval, _ laneOffset: Int) -> Void
     let onTrim: (_ edge: ClipEdge, _ proposedTime: TimeInterval) -> Void
     var onDragChange: (CGFloat?) -> Void = { _ in }
+    var markerActions: ClipMarkerActions?
 
     @State private var moveTranslation: CGSize = .zero
     @State private var trimOrigin: TimeInterval?
@@ -70,6 +71,7 @@ struct ClipBlockView: View {
             height: TimelineMetrics.laneHeight
         )
         .overlay(alignment: .bottomLeading) { keyframeMarks }
+        .overlay(alignment: .topLeading) { markerFlags }
         .overlay(alignment: .topTrailing) {
             if clip.groupID != nil {
                 Image(systemName: "link")
@@ -122,6 +124,13 @@ struct ClipBlockView: View {
         .padding(.horizontal, TimelineMetrics.trimHandleWidth + 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var markerFlags: some View {
+        if let markerActions, !clip.visibleMarkers.isEmpty {
+            ClipMarkerFlags(clip: clip, pointsPerSecond: pointsPerSecond, actions: markerActions)
+        }
     }
 
     private var keyframeMarks: some View {

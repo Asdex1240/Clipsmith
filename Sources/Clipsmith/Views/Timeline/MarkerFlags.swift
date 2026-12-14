@@ -6,7 +6,6 @@ struct MarkerFlags: View {
 
     private static let flagWidth: CGFloat = 12
     private static let flagHeight: CGFloat = 14
-    private static let popoverWidth: CGFloat = 220
     private static let color = Palette.marker
 
     @State private var editingID: Marker.ID?
@@ -47,18 +46,12 @@ struct MarkerFlags: View {
     }
 
     private func editor(for marker: Marker) -> some View {
-        VStack(alignment: .leading, spacing: Design.Spacing.cozy) {
-            Text(localized("marker.title")).font(.headline)
-            TextField(localized("marker.name"), text: nameBinding(for: marker))
-                .textFieldStyle(.roundedBorder)
-                .onSubmit { editingID = nil }
-            Button(localized("marker.delete"), role: .destructive) {
+        MarkerEditor(
+            name: nameBinding(for: marker), onDone: { editingID = nil },
+            onDelete: {
                 editingID = nil
                 store.removeMarker(marker.id)
-            }
-        }
-        .padding(14)
-        .frame(width: Self.popoverWidth)
+            })
     }
 
     private func editingBinding(for id: Marker.ID) -> Binding<Bool> {

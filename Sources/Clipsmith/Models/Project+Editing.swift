@@ -18,10 +18,10 @@ extension Project {
     }
 
     func snapPoints(excluding excludedID: Clip.ID?, playhead: TimeInterval) -> [TimeInterval] {
-        let clipEdges = tracks.flatMap(\.clips)
-            .filter { $0.id != excludedID }
-            .flatMap { [$0.startInSeconds, $0.endInSeconds] }
-        return [0, playhead] + clipEdges + markers.map(\.timeInSeconds)
+        let otherClips = tracks.flatMap(\.clips).filter { $0.id != excludedID }
+        let clipEdges = otherClips.flatMap { [$0.startInSeconds, $0.endInSeconds] }
+        let clipMarkers = otherClips.flatMap(\.markerTimesOnTimeline)
+        return [0, playhead] + clipEdges + clipMarkers + markers.map(\.timeInSeconds)
     }
 
     @discardableResult
