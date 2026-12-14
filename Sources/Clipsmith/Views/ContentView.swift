@@ -88,6 +88,7 @@ struct ContentView: View {
             highlightPreview.projectDidChange()
         }
         .onChange(of: store.playheadInSeconds) { player.seekTimeline(to: store.playheadInSeconds) }
+        .onChange(of: player.isPlaying) { previewer.playbackDidChange() }
         .onAppear { player.onTimelineTimeChange = store.followPlayback(at:) }
         .alert(localized("alert.error.title"), isPresented: errorIsPresented) {
             Button(localized("alert.ok"), action: library.dismissError)
