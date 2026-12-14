@@ -62,12 +62,16 @@ final class CompositionAssembler {
         switch track.role {
         case .main, .broll:
             try await insertVideo(clip, in: track.id)
-            if !clip.isAudioDetached { await insertEmbeddedAudio(of: clip, in: track.id) }
+            if hasAudibleEmbeddedAudio(clip) { await insertEmbeddedAudio(of: clip, in: track.id) }
         case .audio:
             try await insertAudio(clip, in: track.id)
         case .text:
             textClips.append(clip)
         }
+    }
+
+    private func hasAudibleEmbeddedAudio(_ clip: Clip) -> Bool {
+        !clip.isAudioDetached && clip.volume > 0
     }
 
     private func insertVideo(_ clip: Clip, in trackID: Track.ID) async throws {

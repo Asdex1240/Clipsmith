@@ -88,6 +88,36 @@ final class CompositionBuilderTests: XCTestCase {
         XCTAssertEqual(built.composition.tracks(withMediaType: .audio).count, 1)
     }
 
+    func testMutedTrackAddsNoVideoClipAudioToTheMix() async throws {
+        let clip = try await videoClipWithSound(start: 2)
+        project.addClip(clip, toTrack: brollTrackID)
+        project.toggleMute(ofTrack: brollTrackID)
+
+        let built = try await builder.build(from: project)
+
+        XCTAssertTrue(built.composition.tracks(withMediaType: .audio).isEmpty)
+        XCTAssertTrue(built.skippedClipIDs.isEmpty)
+    }
+
+    func testAudibleVideoClipKeepsItsAudio() async throws {
+        let clip = try await videoClipWithSound(start: 2)
+        project.addClip(clip, toTrack: brollTrackID)
+
+        let built = try await builder.build(from: project)
+
+        XCTAssertEqual(built.composition.tracks(withMediaType: .audio).count, 1)
+    }
+
+    private func videoClipWithSound(start: TimeInterval) async throws -> Clip {
+        let image = try makeImage(named: "frame.png")
+        let writer = StillImageVideoWriter(directory: directory.appendingPathComponent("footage"))
+        var clip = TestClips.video(start: start, sourceEnd: 1, sourceDuration: 1)
+        clip.sourceURL = try await writer.makeVideo(
+            from: image, size: CanvasFormat.portrait.renderSize)
+        clip.audioOverrideURL = try makeSilentWav(seconds: 1)
+        return clip
+    }
+
     func testUnreadableClipIsSkippedWithoutBreakingTheRest() async throws {
         let image = try makeImage(named: "photo.png")
         let broken = directory.appendingPathComponent("broken.mp4")
