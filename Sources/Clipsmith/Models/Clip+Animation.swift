@@ -15,6 +15,8 @@ extension Clip {
             || backgroundEffect != nil
     }
 
+    var needsEffectsCompositor: Bool { hasLookEffects || fitMode == .blur }
+
     var isAnimated: Bool { !keyframes.isEmpty }
 
     var needsAnimatedLayer: Bool { isAnimated || opacity != 1 || stabilization != nil }
