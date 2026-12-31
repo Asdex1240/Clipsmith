@@ -13,6 +13,7 @@ enum Palette {
     static let guideCenter = Color.cyan
     static let onMedia = Color.white
     static let scrim = Color.black
+    static let pasteboard = Color(white: 0.17)
 
     static let successTone = AdaptiveTone(
         light: RGBAColor(hex: 0x157033), dark: RGBAColor(hex: 0x4CD964))

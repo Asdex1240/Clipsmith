@@ -1,7 +1,7 @@
 import AppKit
 
 final class CursorHidingView: NSView {
-    private static let hideDelayInSeconds = ControlsVisibility.hideDelayInSeconds
+    private static let hideDelayInSeconds: TimeInterval = 2.5
 
     private var hideTask: Task<Void, Never>?
 
