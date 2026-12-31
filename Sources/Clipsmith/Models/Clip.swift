@@ -85,7 +85,7 @@ struct Clip: Codable, Identifiable, Equatable {
     }
 
     func trimmedLeading(to time: TimeInterval, notBefore floor: TimeInterval) -> Clip {
-        let lower = max(floor, startInSeconds - sourceStartInSeconds)
+        let lower = max(floor, startInSeconds - sourceStartInSeconds / speed)
         let upper = endInSeconds - Self.minimumDurationInSeconds
         guard lower <= upper else { return self }
         let newStart = min(max(time, lower), upper)

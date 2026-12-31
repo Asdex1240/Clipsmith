@@ -187,7 +187,15 @@ struct ClipBlockView: View {
             .fill(Palette.onMedia.opacity(Design.Opacity.handle))
             .frame(width: TimelineMetrics.trimHandleWidth)
             .contentShape(Rectangle())
+            .onContinuousHover(perform: showResizeCursor)
             .gesture(trimGesture(edge))
+    }
+
+    private func showResizeCursor(_ phase: HoverPhase) {
+        switch phase {
+        case .active: NSCursor.resizeLeftRight.set()
+        case .ended: NSCursor.arrow.set()
+        }
     }
 
     private func trimGesture(_ edge: ClipEdge) -> some Gesture {

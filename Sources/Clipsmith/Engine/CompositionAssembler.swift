@@ -245,7 +245,7 @@ final class CompositionAssembler {
         let videoComposition = AVMutableVideoComposition()
         videoComposition.renderSize = renderSize
         videoComposition.frameDuration = CMTime(value: 1, timescale: framesPerSecond)
-        let usesEffects = placements.values.contains { $0.clip.hasLookEffects }
+        let usesEffects = placements.values.contains { $0.clip.needsEffectsCompositor }
         if usesEffects { videoComposition.customVideoCompositorClass = EffectsCompositor.self }
         videoComposition.instructions = segments.enumerated().map { index, segment in
             let isLast = index == segments.count - 1
