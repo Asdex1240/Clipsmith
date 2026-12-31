@@ -45,25 +45,6 @@ final class PreviewControlsTests: XCTestCase {
         XCTAssertEqual(position.time(offsetBy: 99), 10)
     }
 
-    // MARK: ControlsVisibility
-
-    func testControlsStayVisibleWhilePaused() {
-        XCTAssertTrue(ControlsVisibility(isPlaying: false, pointerIsIdle: true).isVisible)
-        XCTAssertTrue(ControlsVisibility(isPlaying: false, pointerIsIdle: false).isVisible)
-    }
-
-    func testControlsHideOnlyWhenPlayingWithAnIdlePointer() {
-        XCTAssertFalse(ControlsVisibility(isPlaying: true, pointerIsIdle: true).isVisible)
-        XCTAssertTrue(ControlsVisibility(isPlaying: true, pointerIsIdle: false).isVisible)
-    }
-
-    func testControlsStayVisibleWhileThePointerRestsOnThem() {
-        let visibility = ControlsVisibility(
-            isPlaying: true, pointerIsIdle: true, pointerIsOverControls: true)
-
-        XCTAssertTrue(visibility.isVisible)
-    }
-
     // MARK: SafeAreaGuides
 
     func testGuidesAreCenteredInsideTheFrame() {

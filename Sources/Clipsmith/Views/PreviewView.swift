@@ -9,10 +9,8 @@ struct PreviewView: View {
     let settings: PreviewSettings
     let onSelectTimeline: () -> Void
     @AppStorage("preview.guides") private var showsGuides = false
-    @State private var pointerIsIdle = false
-    @State private var pointerActivity = 0
-    @State private var pointerIsOverControls = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let canvasMargin = Design.Spacing.roomy
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,11 +18,9 @@ struct PreviewView: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             surface
                 .overlay { guides }
-                .overlay(alignment: .bottom) { floatingControls }
-                .onContinuousHover { phase in
-                    if case .active = phase { registerPointerActivity() }
-                }
-                .task(id: pointerActivity) { await waitForPointerToRest() }
+                .padding(canvasMargin)
+                .background(Palette.pasteboard)
+            playbackBar
             Divider()
             PreviewOptionsBar(
                 controller: controller, store: store, proxies: proxies,
@@ -42,62 +38,33 @@ struct PreviewView: View {
         }
     }
 
-    private var controlsAreVisible: Bool {
-        ControlsVisibility(
-            isPlaying: controller.isPlaying, pointerIsIdle: pointerIsIdle,
-            pointerIsOverControls: pointerIsOverControls
-        )
-        .isVisible
-    }
-
     @ViewBuilder
-    private var floatingControls: some View {
+    private var playbackBar: some View {
         if canPlay {
             PreviewPlaybackControls(controller: controller, store: store)
-                .onHover { pointerIsOverControls = $0 }
-                .padding(Design.Spacing.spacious)
-                .opacity(controlsOpacity)
-                .animation(controlsAnimation, value: controlsAreVisible)
+                .frame(maxWidth: .infinity)
+                .padding(Design.Spacing.regular)
         }
     }
 
-    private var controlsOpacity: Double {
-        if controlsAreVisible { return 1 }
-        return 0
-    }
-
-    private var controlsAnimation: Animation? {
-        if reduceMotion { return nil }
-        return .easeInOut(duration: Design.Motion.standard)
+    private var canvasMargin: CGFloat {
+        if canvasRenderSize == nil { return 0 }
+        return Self.canvasMargin
     }
 
     @ViewBuilder
     private var guides: some View {
         if showsGuides {
-            GuidesOverlay(renderSize: guideRenderSize)
+            GuidesOverlay(renderSize: canvasRenderSize)
         }
     }
 
-    private var guideRenderSize: CGSize? {
+    private var canvasRenderSize: CGSize? {
         switch controller.mode {
         case .timeline: return controller.timelineOverlay?.renderSize
         case .highlight: return controller.highlightOverlay?.renderSize
         case .source: return nil
         }
-    }
-
-    private func registerPointerActivity() {
-        pointerIsIdle = false
-        pointerActivity += 1
-    }
-
-    private func waitForPointerToRest() async {
-        do {
-            try await Task.sleep(for: .seconds(ControlsVisibility.hideDelayInSeconds))
-        } catch {
-            return
-        }
-        pointerIsIdle = true
     }
 
     @ViewBuilder
@@ -143,6 +110,7 @@ struct PreviewView: View {
                 time: controller.highlightTimeInSeconds
             )
             .background(.black)
+            .overlay { CanvasMatte(renderSize: canvasRenderSize) }
         } else {
             emptyState("rectangle.portrait", localized("highlight.preview.empty"))
         }
@@ -157,6 +125,7 @@ struct PreviewView: View {
                 time: store.playheadInSeconds
             )
             .background(.black)
+            .overlay { CanvasMatte(renderSize: canvasRenderSize) }
             .overlay {
                 CanvasDragOverlay(
                     store: store,
