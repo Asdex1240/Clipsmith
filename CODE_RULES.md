@@ -25,8 +25,9 @@ Reglas para mantener el código simple, consistente y fácil de probar. Compleme
   - `Engine/`: construye `AVMutableComposition` / `AVVideoComposition` a partir del modelo, para preview y export. No conoce las vistas.
   - `Views/`: SwiftUI. No toca `AVFoundation` directamente para construir composiciones; pasa por el engine.
 - Las dependencias van en un solo sentido: las vistas dependen del engine y del modelo; el engine depende del modelo; el modelo no depende de nada.
+- El CI lo comprueba: `Models/` no importa `SwiftUI`, `AppKit`, `AVFoundation` ni `AVKit`, ni usa tipos de `Engine/`, `Persistence/`, `Stores/` o `Views/`; `Engine/` no importa `SwiftUI` ni `AVKit`, ni usa tipos de `Stores/` o `Views/`.
 - Preview y export **usan la misma ruta** de construcción de composición. Nunca duplicar esa lógica.
-- Sin dependencias externas salvo necesidad clara. Cualquier paquete nuevo se justifica en el PR/commit.
+- Sin dependencias externas salvo necesidad clara. Cualquier paquete nuevo se justifica en el PR/commit. La única es `swift-syntax` (el parser oficial de Swift), usada solo por la herramienta de revisión `Tools/CodeChecks`; la app no depende de ella.
 
 ## 2b. Principios de Clean Code
 - **Nombres que revelan la intención:** `splitClip(at:)` y no `doSplit()`. Sin abreviaturas ni nombres de una letra (salvo índices triviales).
@@ -44,6 +45,15 @@ Reglas para mantener el código simple, consistente y fácil de probar. Compleme
 - **Ley de Demeter:** no encadenar `a.b.c.d`; exponer lo necesario desde el tipo que lo posee.
 - **Regla del boy scout:** dejar cada archivo que se toca un poco mejor de lo que estaba.
 
+## 2c. Complejidad ABC
+- Cada función, inicializador y propiedad calculada tiene una puntuación ABC máxima de **30**: √(A² + B² + C²).
+  - **A (asignaciones):** `=`, `+=` y similares, y declaraciones con valor inicial.
+  - **B (ramas):** llamadas a funciones e inicializadores, incluidas las vistas de SwiftUI.
+  - **C (condiciones):** comparaciones, `&&`, `||`, `??`, `if`, `else`, `guard`, `while`, `case`, `catch` y ternarios.
+- El CI lo comprueba en `Sources/` con `swift run --package-path Tools/CodeChecks CodeChecks`.
+- Las funciones que ya superaban el límite están en `Tools/CodeChecks/abc-baseline.json`: pueden bajar, no subir. No se añaden entradas nuevas; se divide la función.
+- Tras reducir una función de esa lista, actualizarla con `swift run --package-path Tools/CodeChecks CodeChecks --update-baseline`.
+
 ## 3. Estilo Swift
 - Seguir las [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/).
 - Indentación de 4 espacios; líneas de ~100 caracteres como máximo.
@@ -52,7 +62,7 @@ Reglas para mantener el código simple, consistente y fácil de probar. Compleme
 - Un tipo principal por archivo; el archivo lleva el nombre del tipo.
 - Preferir `struct` y `enum` sobre `class`. Usar `class` solo si se necesita identidad o herencia (por ejemplo, `ObservableObject`).
 - `let` por defecto; `var` solo si hay mutación.
-- Evitar `!` (force unwrap), `try!` y `as!`. Usar `guard let`, `if let` o propagar el error.
+- Prohibido `!` (force unwrap), `try!`, `as!` y los opcionales desempaquetados implícitamente (`Tipo!`). Usar `guard let`, `if let` o propagar el error. Lo comprueba `swift format lint` en el CI; los archivos de pruebas que importan `XCTest` quedan exentos.
 - Preferir `guard` con salida temprana frente a anidar `if`.
 - Control de acceso explícito donde ayude: `private` por defecto para lo que no se usa fuera del tipo.
 - Sin código comentado (se borra, para eso está git) ni `print` de depuración en lo que se commitea; usar `Logger` (`os`) si hace falta registrar.
@@ -106,7 +116,7 @@ Reglas para mantener el código simple, consistente y fácil de probar. Compleme
   - Usar tipos (`enum`, `struct`) para expresar las restricciones en lugar de describirlas.
 - Los tests sirven de documentación del comportamiento esperado: nombres como `testSplitCreatesTwoClipsAtPlayhead`.
 - Las decisiones de diseño y los riesgos se documentan en `MVP.md`, no en el código.
-- Única excepción: directivas que exigen texto (`// MARK:` para navegar archivos largos, `// swiftlint:disable`, `// TODO:` con motivo) y la licencia si algún día se añade. Los `// TODO:` no se commitean a `main`.
+- Única excepción: directivas que exigen texto (`// swift-tools-version:` en la primera línea de `Package.swift`, `// MARK:` para navegar archivos largos, `// swiftlint:disable`, `// TODO:` con motivo) y la licencia si algún día se añade. Los `// TODO:` no se commitean a `main`.
 
 ## 10. Git y flujo de trabajo
 - Commits pequeños y atómicos, en inglés, en imperativo y con un prefijo: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.

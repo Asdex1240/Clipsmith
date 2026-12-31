@@ -178,27 +178,30 @@ enum GoldenProjectFixture {
         }
         """#
 
+    private static func fixtureID(group: UInt8, item: UInt8) -> UUID {
+        UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, group, item))
+    }
+
     static var expectedFile: ProjectFile {
         let url = URL(fileURLWithPath: "/Videos/a.mov")
         var project = Project(name: "Golden")
-        project.id = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        project.id = fixtureID(group: 0, item: 1)
         for index in project.tracks.indices {
-            project.tracks[index].id = UUID(
-                uuidString: "00000000-0000-0000-0000-00000000010\(index)")!
+            project.tracks[index].id = fixtureID(group: 1, item: UInt8(index))
         }
         var clip = Clip(
             sourceURL: url, mediaKind: .video, startInSeconds: 1, sourceStartInSeconds: 2,
             sourceEndInSeconds: 6, sourceDurationInSeconds: 30
         )
-        clip.id = UUID(uuidString: "00000000-0000-0000-0000-000000000201")!
+        clip.id = fixtureID(group: 2, item: 1)
         clip.volume = 0.5
         clip.fadeInDurationInSeconds = 1
         project.tracks[2].clips = [clip]
         var title = Clip(text: TextLayer(content: "Hi"), startInSeconds: 0, durationInSeconds: 3)
-        title.id = UUID(uuidString: "00000000-0000-0000-0000-000000000202")!
+        title.id = fixtureID(group: 2, item: 2)
         project.tracks[0].clips = [title]
         let item = MediaItem(
-            id: UUID(uuidString: "00000000-0000-0000-0000-000000000301")!,
+            id: fixtureID(group: 3, item: 1),
             url: url, kind: .video, durationInSeconds: 30
         )
         return ProjectFile(project: project, library: [item], bookmarks: [:])

@@ -163,11 +163,12 @@ The app is bilingual (English and Spanish). Coding conventions live in [CODE_RUL
 
 ## Contributing
 
-Issues and pull requests are welcome. Every pull request runs the CI (formatting, no comments in the code, build and tests). Before submitting changes:
+Issues and pull requests are welcome. Every pull request runs the CI (formatting and no force unwrapping, no comments in the code, layer boundaries and ABC complexity, build and tests). Before submitting changes:
 
 - Enable the Git hooks once with `./scripts/install-hooks.sh`. Before each commit, they check the formatting and reject comments in the code.
-- Format with `swift format format --configuration .swift-format -i -r Sources Tests`.
+- Format with `swift format format --configuration .swift-format -i -r Sources Tests Tools/CodeChecks/Sources Tools/CodeChecks/Tests`.
 - Run `swift test`.
+- Check layers and complexity with `swift run --package-path Tools/CodeChecks CodeChecks`.
 - Add every new user-facing text to both `en.lproj` and `es.lproj`; a test checks that both files have the same keys.
 
 The full conventions are in [CODE_RULES.md](CODE_RULES.md).

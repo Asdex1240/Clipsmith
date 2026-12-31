@@ -1,0 +1,17 @@
+{
+  "Sources/Clipsmith/ClipsmithApp.swift ClipsmithApp.body" : 47,
+  "Sources/Clipsmith/ClipsmithApp.swift ClipsmithApp.init()" : 41,
+  "Sources/Clipsmith/Models/Clip.swift Clip.encode(to:)" : 36,
+  "Sources/Clipsmith/Models/Clip.swift Clip.init(from:)" : 49,
+  "Sources/Clipsmith/Views/CacheSettingsView.swift CacheSettingsView.body" : 31,
+  "Sources/Clipsmith/Views/ContentView.swift ContentView.body" : 52,
+  "Sources/Clipsmith/Views/EditorShortcutRunner.swift EditorShortcutRunner.perform(_:)" : 42,
+  "Sources/Clipsmith/Views/ExportView.swift ExportView.settingsForm" : 40,
+  "Sources/Clipsmith/Views/Inspector/InspectorView.swift InspectorView.content" : 37,
+  "Sources/Clipsmith/Views/Inspector/SubtitleInspector.swift SubtitleInspector.body" : 38,
+  "Sources/Clipsmith/Views/Inspector/VisualInspector.swift VisualInspector.keyframesSection" : 38,
+  "Sources/Clipsmith/Views/MainToolbar.swift MainToolbar.body" : 42,
+  "Sources/Clipsmith/Views/RelinkView.swift RelinkView.body" : 32,
+  "Sources/Clipsmith/Views/ShortcutsView.swift ShortcutsView.title(of:)" : 42,
+  "Sources/Clipsmith/Views/Timeline/TransitionButton.swift TransitionButton.body" : 48
+}
