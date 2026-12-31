@@ -12,6 +12,7 @@ struct ClipBlockView: View {
     let onSelect: () -> Void
     let onMove: (_ proposedStart: TimeInterval, _ laneOffset: Int) -> Void
     let onTrim: (_ edge: ClipEdge, _ proposedTime: TimeInterval) -> Void
+    var onTrimEnd: () -> Void = {}
     var onDragChange: (CGFloat?) -> Void = { _ in }
     var markerActions: ClipMarkerActions?
 
@@ -196,7 +197,10 @@ struct ClipBlockView: View {
                 trimOrigin = origin
                 onTrim(edge, origin + value.translation.width / pointsPerSecond)
             }
-            .onEnded { _ in trimOrigin = nil }
+            .onEnded { _ in
+                trimOrigin = nil
+                onTrimEnd()
+            }
     }
 
     private func edgeTime(_ edge: ClipEdge) -> TimeInterval {

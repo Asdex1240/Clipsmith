@@ -23,6 +23,7 @@ extension ProjectStore {
         duration: TimeInterval, on track: Track, near proposed: TimeInterval
     ) -> TimeInterval {
         let snapped = snappedStart(proposed, duration: duration, excluding: nil)
+        if track.isMagnetic { return track.magneticSlot(near: snapped, excluding: nil).start }
         return track.nearestFreeStart(forDuration: duration, near: snapped, excluding: nil)
     }
 
@@ -33,9 +34,24 @@ extension ProjectStore {
     }
 
     func trimClip(_ id: Clip.ID, edge: ClipEdge, near proposedTime: TimeInterval) {
-        let candidates = project.snapPoints(excluding: id, playhead: playheadInSeconds)
+        guard let position = project.location(of: id) else { return }
+        let track = project.tracks[position.track]
+        var excluded: Set<Clip.ID> = [id]
+        if track.isMagnetic { excluded = Set(track.clips.map(\.id)) }
+        let candidates = project.snapPoints(excluding: excluded, playhead: playheadInSeconds)
         let time = Snapping.snap(proposedTime, to: candidates, within: snapThresholdInSeconds)
-        mutate(coalescingKey: "trim-\(id)-\(edge)") { $0.trimClip(id, edge: edge, to: time) }
+        let key = "trim-\(id)-\(edge)"
+        guard track.isMagnetic else {
+            mutate(coalescingKey: key) { $0.trimClip(id, edge: edge, to: time) }
+            return
+        }
+        let original = trimOriginal ?? track.clips[position.clip]
+        trimOriginal = original
+        mutate(coalescingKey: key) { $0.trimMagneticClip(original, edge: edge, to: time) }
+    }
+
+    func endTrim() {
+        trimOriginal = nil
     }
 
     func splitAtPlayhead() {

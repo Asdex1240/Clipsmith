@@ -31,6 +31,7 @@ final class ProjectStore {
     @ObservationIgnored private var lastMutationKey: String?
     @ObservationIgnored private var lastMutationDate = Date.distantPast
     @ObservationIgnored var clipboard: [ClipboardEntry] = []
+    @ObservationIgnored var trimOriginal: Clip?
     @ObservationIgnored private let now: () -> Date
 
     init(project: Project, now: @escaping () -> Date = Date.init) {
@@ -209,6 +210,7 @@ final class ProjectStore {
     func mutate(coalescingKey: String? = nil, _ change: (inout Project) -> Void) {
         var updated = project
         change(&updated)
+        updated.closeMagneticGaps()
         guard updated != project else { return }
         recordUndoStep(coalescingKey: coalescingKey)
         project = updated

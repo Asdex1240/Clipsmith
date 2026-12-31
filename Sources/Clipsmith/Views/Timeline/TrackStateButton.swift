@@ -6,6 +6,7 @@ struct TrackStateButton: View {
     let isActive: Bool
     let activeLabel: String
     let inactiveLabel: String
+    var activeTint = Palette.warningText
     let action: () -> Void
 
     var body: some View {
@@ -33,7 +34,7 @@ struct TrackStateButton: View {
     }
 
     private var tint: Color {
-        if isActive { return Palette.warningText }
+        if isActive { return activeTint }
         return .secondary
     }
 

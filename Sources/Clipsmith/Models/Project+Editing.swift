@@ -122,6 +122,11 @@ extension Project {
     private mutating func insert(
         _ clip: Clip, intoTrackAt trackIndex: Int, near proposedStart: TimeInterval? = nil
     ) {
+        if tracks[trackIndex].isMagnetic {
+            tracks[trackIndex].insertMagnetically(
+                clip, near: proposedStart ?? clip.startInSeconds)
+            return
+        }
         var placed = clip
         placed.startInSeconds = tracks[trackIndex].nearestFreeStart(
             forDuration: clip.durationInSeconds,

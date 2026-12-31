@@ -315,6 +315,8 @@
 "track.unmute" = "Unmute track";
 "track.hide" = "Hide track";
 "track.show" = "Show track";
+"track.magnet.on" = "Turn on track magnet";
+"track.magnet.off" = "Turn off track magnet";
 "track.lock" = "Lock track";
 "track.unlock" = "Unlock track";
 "highlight.preview" = "Preview in vertical";

@@ -25,7 +25,8 @@ extension Project {
     @discardableResult
     mutating func moveClips(_ requested: Set<Clip.ID>, by delta: TimeInterval) -> TimeInterval {
         let ids = unlocked(requested)
-        let (lowest, highest) = movementLimits(of: ids)
+        var (lowest, highest) = movementLimits(of: ids)
+        if let earliest = earliestMagneticStart(of: ids) { lowest = max(lowest, -earliest) }
         guard lowest.isFinite || highest.isFinite else { return 0 }
         guard lowest <= highest else { return 0 }
         let allowed = min(max(delta, lowest), highest)
@@ -35,7 +36,7 @@ extension Project {
             where ids.contains(tracks[trackIndex].clips[clipIndex].id) {
                 tracks[trackIndex].clips[clipIndex].startInSeconds += allowed
             }
-            tracks[trackIndex].clips.sort { $0.startInSeconds < $1.startInSeconds }
+            settle(ids, inTrackAt: trackIndex)
         }
         return allowed
     }
@@ -45,7 +46,7 @@ extension Project {
     ) -> (lowest: TimeInterval, highest: TimeInterval) {
         var lowest = -Double.infinity
         var highest = Double.infinity
-        for track in tracks {
+        for track in tracks where !track.isMagnetic {
             let moving = track.clips.filter { ids.contains($0.id) }
             let staying = track.clips.filter { !ids.contains($0.id) }
             for clip in moving {
@@ -66,6 +67,23 @@ extension Project {
             }
         }
         return (lowest, highest)
+    }
+
+    private func earliestMagneticStart(of ids: Set<Clip.ID>) -> TimeInterval? {
+        tracks.filter(\.isMagnetic).flatMap(\.clips).filter { ids.contains($0.id) }
+            .map(\.startInSeconds).min()
+    }
+
+    private mutating func settle(_ moved: Set<Clip.ID>, inTrackAt index: Int) {
+        guard tracks[index].isMagnetic else {
+            tracks[index].clips.sort { $0.startInSeconds < $1.startInSeconds }
+            return
+        }
+        let moving = tracks[index].clips.filter { moved.contains($0.id) }
+        tracks[index].clips.removeAll { moved.contains($0.id) }
+        for clip in moving {
+            tracks[index].insertMagnetically(clip, near: clip.startInSeconds)
+        }
     }
 
     mutating func deleteClips(_ ids: Set<Clip.ID>) {

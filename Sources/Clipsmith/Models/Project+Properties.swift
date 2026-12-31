@@ -137,8 +137,10 @@ extension Project {
         guard let position = location(of: id) else { return }
         let track = tracks[position.track]
         let clip = track.clips[position.clip]
+        var ceiling = track.nextStart(after: clip)
+        if track.isMagnetic { ceiling = .infinity }
         tracks[position.track].clips[position.clip] = clip.settingSpeed(
-            value, notEndingAfter: track.nextStart(after: clip))
+            value, notEndingAfter: ceiling)
     }
 
     mutating func setOffset(of id: Clip.ID, x: Double, y: Double, at time: TimeInterval? = nil) {

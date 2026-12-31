@@ -99,6 +99,9 @@ extension Project {
 
     func audioTrackWithRoom(for clip: Clip) -> Track? {
         let candidates = tracks(withRole: .audio)
-        return candidates.first { $0.isFree(from: clip.startInSeconds, to: clip.endInSeconds) }
+        let free = candidates.filter {
+            $0.isFree(from: clip.startInSeconds, to: clip.endInSeconds)
+        }
+        return free.first { !$0.isMagnetic } ?? free.first
     }
 }
