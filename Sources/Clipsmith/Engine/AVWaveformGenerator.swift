@@ -2,14 +2,19 @@ import AVFoundation
 
 struct AVWaveformGenerator: WaveformGenerating {
     private static let sampleRate = 8000
+    private static let readingQueue = DispatchQueue(
+        label: "Clipsmith.waveform-reading", qos: .utility)
 
     func peaks(for url: URL) async -> [Float] {
         let asset = AVURLAsset(url: url)
         guard let track = try? await asset.loadTracks(withMediaType: .audio).first else {
             return []
         }
-        return await Task.detached(priority: .utility) { readPeaks(from: asset, track: track) }
-            .value
+        return await withCheckedContinuation { continuation in
+            Self.readingQueue.async {
+                continuation.resume(returning: readPeaks(from: asset, track: track))
+            }
+        }
     }
 
     private func readPeaks(from asset: AVURLAsset, track: AVAssetTrack) -> [Float] {
