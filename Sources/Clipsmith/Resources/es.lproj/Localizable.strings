@@ -315,6 +315,8 @@
 "track.unmute" = "Activar el sonido de la pista";
 "track.hide" = "Ocultar pista";
 "track.show" = "Mostrar pista";
+"track.magnet.on" = "Activar el imán de la pista";
+"track.magnet.off" = "Desactivar el imán de la pista";
 "track.lock" = "Bloquear pista";
 "track.unlock" = "Desbloquear pista";
 "highlight.preview" = "Ver en vertical";

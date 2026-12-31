@@ -34,6 +34,7 @@ struct Track: Codable, Identifiable, Equatable {
     var isMuted = false
     var isHidden = false
     var isLocked = false
+    var isMagnetic = false
 
     var endInSeconds: TimeInterval {
         clips.map(\.endInSeconds).max() ?? 0

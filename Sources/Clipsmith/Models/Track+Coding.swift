@@ -2,7 +2,7 @@ import Foundation
 
 extension Track {
     private enum CodingKeys: String, CodingKey {
-        case id, role, name, clips, isMuted, isHidden, isLocked
+        case id, role, name, clips, isMuted, isHidden, isLocked, isMagnetic
     }
 
     init(from decoder: Decoder) throws {
@@ -14,6 +14,7 @@ extension Track {
         isMuted = try container.decodeIfPresent(Bool.self, forKey: .isMuted) ?? false
         isHidden = try container.decodeIfPresent(Bool.self, forKey: .isHidden) ?? false
         isLocked = try container.decodeIfPresent(Bool.self, forKey: .isLocked) ?? false
+        isMagnetic = try container.decodeIfPresent(Bool.self, forKey: .isMagnetic) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -25,11 +26,14 @@ extension Track {
         if isMuted { try container.encode(true, forKey: .isMuted) }
         if isHidden { try container.encode(true, forKey: .isHidden) }
         if isLocked { try container.encode(true, forKey: .isLocked) }
+        if isMagnetic { try container.encode(true, forKey: .isMagnetic) }
     }
 }
 
 extension Track.Role {
     var canBeMuted: Bool { playsAudio }
+
+    var canBeMagnetic: Bool { family != .text }
 
     var canBeHidden: Bool {
         switch self {

@@ -27,6 +27,10 @@ extension ProjectStore {
         mutate { $0.toggleLock(ofTrack: id) }
     }
 
+    func toggleMagnet(ofTrack id: Track.ID) {
+        mutate { $0.toggleMagnet(ofTrack: id) }
+    }
+
     func renameTrack(_ id: Track.ID, to name: String) {
         mutate(coalescingKey: "track-name-\(id)") { $0.renameTrack(id, to: name) }
     }

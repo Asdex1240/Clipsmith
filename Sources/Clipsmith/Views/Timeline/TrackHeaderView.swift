@@ -27,6 +27,15 @@ struct TrackHeaderView: View {
 
     @ViewBuilder
     private var stateButtons: some View {
+        if track.role.canBeMagnetic {
+            TrackStateButton(
+                activeImage: "arrow.right.and.line.vertical.and.arrow.left",
+                inactiveImage: "arrow.right.and.line.vertical.and.arrow.left",
+                isActive: track.isMagnetic, activeLabel: localized("track.magnet.off"),
+                inactiveLabel: localized("track.magnet.on"), activeTint: .accentColor
+            ) { store.toggleMagnet(ofTrack: track.id) }
+            .disabled(track.isLocked)
+        }
         if track.role.canBeMuted {
             TrackStateButton(
                 activeImage: "speaker.slash.fill", inactiveImage: "speaker.wave.2",

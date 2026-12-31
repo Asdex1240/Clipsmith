@@ -155,6 +155,7 @@ struct TimelineView: View {
                 move(clip, from: index, near: start, laneOffset: laneOffset)
             },
             onTrim: { edge, time in store.trimClip(clip.id, edge: edge, near: time) },
+            onTrimEnd: store.endTrim,
             onDragChange: { offset in drag = offset.map { (clip.id, $0) } },
             markerActions: ClipMarkerActions(
                 onSeek: store.setPlayhead(near:),
