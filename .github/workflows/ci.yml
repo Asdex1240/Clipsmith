@@ -17,13 +17,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check formatting
-        run: swift format lint --strict --configuration .swift-format -r Sources Tests
+        run: >-
+          swift format lint --strict --configuration .swift-format -r
+          Sources Tests Tools/CodeChecks/Sources Tools/CodeChecks/Tests
       - name: Reject comments in the code
         run: |
-          if grep -rnE '^\s*//' Sources Tests | grep -v MARK; then
+          if grep -rnE '^\s*//' Sources Tests Tools/CodeChecks/Sources Tools/CodeChecks/Tests | grep -v MARK; then
             echo "::error::Comments are not allowed in the code (CODE_RULES.md, section 9)"
             exit 1
           fi
+
+  architecture:
+    name: Layers and complexity
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the checker
+        run: swift test --package-path Tools/CodeChecks
+      - name: Check layers and ABC complexity
+        run: swift run --package-path Tools/CodeChecks CodeChecks
 
   test:
     name: Build and test
